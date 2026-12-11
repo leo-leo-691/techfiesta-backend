@@ -377,3 +377,16 @@ Coordinator decisions under delegated authority, from the independent reviews of
 | ED-C22 | Clear accommodation gender after retention? | Keep it until ED-C14 sets the institutional retention | Gender is kept. Clearing it needs a trigger change that ED-36 says is not made without your decision |
 
 | ED-C23 | The coin value of inventory and the "margin" for the top-up stock guard (FR-TOP-6a to 6c). The SRS gives neither | Admin-set settings: a coin value per inventory item, and a margin percentage. Build nothing until you supply the rule | 4.11b2 (the stock guard) is not built; top-ups work without it |
+
+### ED-40, ED-C24 and ED-C25: from the 4.11b integrity review (11 December, 23:45)
+
+- **ED-40 (Class B, AI-RECOMMENDED — PENDING OWNER REVIEW): a coin-expiry extension never debits participants afterwards.**
+  - Linked expiry from hold releases and bonuses fires only for marks of runs that are not SUPERSEDED, and only while the `coin_expiry_at` currently in force is not later than the marking run's timestamp.
+  - Unsure cases favour participants.
+  - Setting the timestamp back to a superseded value starts a new run (a partial unique key excludes SUPERSEDED runs).
+  - Implemented on `wip/4.11b-expiry-sweep`.
+
+| ID | Decision needed | Recommendation | Interim (built) |
+|---|---|---|---|
+| ED-C24 | Should a linked expiry still fire after a COMPLETED run, when the Admin later extends the expiry? | No: after an extension nothing is expired (ED-40) | As recommended |
+| ED-C25 | The minimum size of an expiry cohort. A campus cohort can currently hold a single NMIMS participant | A minimum of 10 participants (a cohort that small is effectively an individual) | **No minimum is enforced.** Every apply shows the count in its dry run, needs a reason and is audited. You set the minimum |
