@@ -375,3 +375,5 @@ Coordinator decisions under delegated authority, from the independent reviews of
 | ED-C20 | A team that was ready before lock but whose confirmation the system was still finishing at lock | Confirm it instead of voiding it | Literal void; `held_at` is stored so the answer is one branch. Confirm-after-lock (4.6d B-2(a)) is **not** built until you decide |
 | ED-C21 | Who may start the irreversible 4.15b purge (governance) | Keep the stricter default | A 24 h cooling-off after the export notice, the other Admin can halt or cancel, password re-entry at start, and start refused when no other active Admin exists |
 | ED-C22 | Clear accommodation gender after retention? | Keep it until ED-C14 sets the institutional retention | Gender is kept. Clearing it needs a trigger change that ED-36 says is not made without your decision |
+
+| ED-C23 | The coin value of inventory and the "margin" for the top-up stock guard (FR-TOP-6a to 6c). The SRS gives neither | Admin-set settings: a coin value per inventory item, and a margin percentage. Build nothing until you supply the rule | 4.11b2 (the stock guard) is not built; top-ups work without it |
