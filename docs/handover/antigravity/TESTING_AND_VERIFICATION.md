@@ -1,0 +1,13 @@
+# Testing and verification
+
+## Isolated lanes (`scripts/test-isolated.sh`)
+`TF_ISOLATED_LANE=<0-7> scripts/test-isolated.sh <all|main|race|static|walk> [-- pytest paths]`. Each lane uses containers `techfiesta-test-db-laneN` / `-redis-laneN`: **run `docker ps` first and never share a lane**; only remove `techfiesta-test-*` containers; never touch `*_campusloop`. `all` = static + main + race (~45-52 min). `walk` runs `scripts/runtime_walk.py` (hundreds of steps); migration round trips: `TF_ISOLATED_CP1="app:migration:previous app2:mig2:prev2"` (records sqlmigrate, unapplies, fully re-applies).
+`.test-runs/<stamp>/summary.txt` holds each run's result. Never read or edit `.env`: use a scratch env file outside the repo with dummy values and `TF_DB_ROLE=owner` for `manage.py` (e.g. `makemigrations --check --dry-run`).
+## Other gates
+`ruff check` + `ruff format --check` (line length 110), `manage.py check`, `python scripts/srs_trace.py check`, portal: in `admin-portal/` `npx vitest run`, `npx tsc -b`, `npm run build`, `npm run check:bundle`.
+## Acceptance criteria for a slice
+Clean `all` + walk (with CP-1 for each new migration) on the exact final SHA; portal gates if the portal changed; `makemigrations --check` clean with a single leaf per app; every new route in the route registry and role walk; independent security + business-logic review with findings fixed and re-reviewed; slice record written (what was built, deviations, Not done); identity-checked commits. An integrated branch needs its own full verification after each merge: a branch pass does not prove `int/final`.
+## Latest known results (see CURRENT_PROJECT_STATUS.md for SHAs)
+4.14b1 da1b19e main 6292/6294 race 314/314 walk 310 PASS; 4.6d1 ae6d965 main 6428/6430 race 325/325; 4.6c1 19daf4f main 6282/6284 race 325/325; 4.8a main 6070/6072 race 289/289; 4.14a1 main 6073/6075 race 281/282; 4.6e main 5578/5579 race 276/276. Skips (1-2) are pre-existing. **Known failures:** 4.6c1 @ latest has 1 unidentified failure in a 20:31 targeted run; `int/final` has not had a full run since 4.8a/4.14a1/4.6e were merged (an earlier main run was in progress when the integrator stopped).
+## Security verification requirements
+Admin-only for anything that widens authority/limits; participant conditions use ELIGIBILITY_FAILED + `reason`, never caller-account codes (portal signs the operator out on ACCOUNT_NOT_ACTIVE); idempotency KeyConflict -> 409; clock read after locks; capability check before reading the body; append-only triggers with fixed search_path; TD-42 reverse guards last; credential/leak sweep; no welfare fields in staff reads, logs or URLs.
